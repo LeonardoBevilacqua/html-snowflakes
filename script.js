@@ -15,18 +15,20 @@ function resizeCanvas() {
 
   // Reset + scale in one call (avoids cumulative scaling bugs)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  render();
 }
 const observer = new ResizeObserver(resizeCanvas);
 observer.observe(canvas);
 
+const squares = [];
 const intervalMs = 1000 / 60;
-const square = {
+const base_square = {
   x: 0,
   y: 0,
   size: 20,
   x_flow: 1,
   y_flow: 1,
-  speed: 100,
+  speed: 200,
   color: "red",
   update(delta) {
     this.x += this.speed * delta * this.x_flow;
@@ -39,14 +41,23 @@ const square = {
     ctx.fillRect(this.x, this.y, this.size, this.size);
   },
 };
-const square_2 = {
-  ...square,
-  color: "green",
-};
-square.x = getRandomInt(canvas.width - square.size);
-square.y = getRandomInt(canvas.height - square.size);
-square_2.x = getRandomInt(canvas.width - square_2.size);
-square_2.y = getRandomInt(canvas.height - square_2.size);
+
+function render() {
+  for (let i = 0; i < 200; i++) {
+    const color = `#${getRandomInt(265)}${getRandomInt(165)}${getRandomInt(65)}`;
+    const square = {
+      ...base_square,
+      color,
+      x: getRandomInt(canvas.width - base_square.size),
+      y: getRandomInt(canvas.height - base_square.size),
+      speed: Math.max(getRandomInt(400), base_square.speed),
+      x_flow: getRandomInt(100) + 1 > 50 ? 1 : -1,
+      y_flow: getRandomInt(100) + 1 > 50 ? 1 : -1,
+    };
+
+    squares.push(square);
+  }
+}
 
 function getRandomInt(max) {
   return Math.floor(Math.random() * max);
@@ -60,13 +71,19 @@ function get_delta() {
   return delta;
 }
 
+function getFps(deltaMs) {
+  if (deltaMs <= 0) return 0;
+  return 1000 / deltaMs;
+}
+
 const square_interval = setInterval(() => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const delta = get_delta();
 
-  square.update(delta);
-  square_2.update(delta);
+  squares.forEach((square) => {
+    square.update(delta);
+    square.draw(ctx);
+  });
 
-  square.draw(ctx);
-  square_2.draw(ctx);
+  console.log("FPS:", delta > 0 ? 1 / delta : 0);
 }, intervalMs);
