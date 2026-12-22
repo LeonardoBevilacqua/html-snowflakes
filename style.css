@@ -1,0 +1,23 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+canvas {
+  block-size: 100dvh;
+  display: block;
+  inline-size: 100vw;
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+.content {
+  color: white;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
